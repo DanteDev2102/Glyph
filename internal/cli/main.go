@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/DanteDev2102/Glyph/config"
 	parser "github.com/DanteDev2102/Glyph/internal/parser"
 	cli "github.com/spf13/cobra"
 )
@@ -60,8 +61,8 @@ func New() (*Base, error) {
 		Conf: conf,
 		Root: &cli.Command{
 			Use:   "glyph",
-			Short: "example",
-			Long:  "example",
+			Short: config.RootSummary,
+			Long:  config.RootDescription,
 			CompletionOptions: cli.CompletionOptions{
 				HiddenDefaultCmd: true,
 			},

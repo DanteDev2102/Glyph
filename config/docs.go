@@ -1,8 +1,21 @@
 package config
 
 const (
-	CreateUse         string = "create --repo <repository-url> --name <template-name> --summary <short-description> --description <long-description>"
-	CreateSummary     string = "Create new template command"
+	RootSummary     string = "Start new projects from your own Git repository templates."
+	RootDescription string = `
+Glyph saves Git repositories as named templates and clones them to start
+new projects, with a fresh Git history.
+
+Typical workflow:
+	glyph create --name api --repo https://github.com/MyUser/api-template.git
+	glyph list
+	glyph init api my-new-api
+
+Templates are stored in ~/.config/Glyph/repositories.toml.
+	`
+
+	CreateUse         string = "create --name <template-name> --repo <repository-url> [flags]"
+	CreateSummary     string = "Create a new template."
 	CreateDescription string = `
 Creates a new, user-defined command within Glyph that leverages remote Git repositories as scaffolding templates for project initialization.
 
@@ -10,17 +23,17 @@ This command allows you to define a new subcommand that, when invoked, will clon
 
 You will need to provide the following information when creating a new command:
 
---name -n: The name of the new Glyph subcommand you wish to create. This will be used with the init command (e.g., glyph init <your-new-command>).
+--name -n: The name of the new template. It must be unique and is used with the init command (e.g., glyph init <template-name> <destination>).
 --repo -r: The URL of the Git repository containing the scaffolding template.
 --branch -b (optional): The specific branch of the repository to clone. If not specified, the default branch will be used.
---tag -t (optional): A specific tag within the repository to checkout. If both --branch and --tag are provided, --tag will take precedence.
+--tag -t (optional): A specific tag within the repository to checkout. Cannot be combined with --branch.
 --summary -s (optional): A short, one-line description of the template.
 --description -d (optional): A more detailed explanation of what this template provides.
 
 The configuration for this new command will be stored in the ~/.config/Glyph/repositories.toml file, making it available for subsequent use with the init command.
 
 Example:
-	glyph create --name fiber-template --repo git@github.com/MyUser/fiber-template.git
+	glyph create --name fiber-template --repo git@github.com:MyUser/fiber-template.git
 	`
 
 	InitUse         string = "init <template-name> <destination-directory>"
@@ -30,14 +43,20 @@ This command clones a pre-configured Git repository into the specified
 destination directory, based on a template you've previously defined
 using the 'create' command.
 
-Arguments:
-	<template_name> 		The name of the custom template to use. Glyph
-    				will look up the repository details for this name
-                  			in its configuration.
+The template's Git history is not kept: after cloning, the .git directory
+is removed and a new repository is initialized with 'git init'.
 
-	<destination_directory> The path where you want to clone the template
-	                      	repository and initialize your new project. This
-	                      	directory will be created if it doesn't exist.
+Arguments:
+	<template-name>          The name of the custom template to use. Run
+	                         'glyph list' to see the available names.
+
+	<destination-directory>  The path where the project is created. It must
+	                         not exist yet or must be an empty directory.
+
+Flags:
+	-b, --branch string  Clone this branch instead of the configured one.
+	-t, --tag string     Clone this tag instead of the configured one.
+	                     --branch and --tag cannot be used together.
 
 Examples:
 	glyph init node-basic my-new-app
@@ -49,8 +68,8 @@ Notes:
 	~/.config/Glyph/repositories.toml.
 	`
 
-	RmUse                = "rm <template-name>"
-	RmSummary     string = "The delete command reads the Glyph configuration file "
+	RmUse         string = "rm <template-name>"
+	RmSummary     string = "Delete a custom template."
 	RmDescription string = `
 Deletes a custom template configuration from Glyph.
 
@@ -61,10 +80,10 @@ the template will no longer be available for use with the 'init' command.
 <template-name> is the name of the custom template you wish to remove.
 
 Examples:
-	glyph delete my-old-template
+	glyph rm my-old-template
 	`
 
-	SetUse         string = "set <old-template-name>"
+	SetUse         string = "set <old-template-name> [flags]"
 	SetSummary     string = "Modify an existing custom template configuration."
 	SetDescription string = `
 Modifies an existing custom template configuration.
@@ -77,16 +96,19 @@ and even rename the template.
 <old-template-name> is the current name of the template you want to update.
 
 Flags:
-	-b, --branch string      The new branch name for the template.
-	-d, --description string The new detailed description for the template.
-	-n, --name string        The new name for the template.
-	-r, --repo string        The new URL of the Git repository for the template.
-	-s, --summary string     The new short description for the template.
-	-t, --tag string         The new tag name for the template.
+	-b, --branch string       The new branch for the template (removes its tag).
+	-d, --description string  The new detailed description for the template.
+	-n, --name string         The new name for the template (must not be in use).
+	-r, --repo string         The new URL of the Git repository for the template.
+	-s, --summary string      The new short description for the template.
+	-t, --tag string          The new tag for the template (removes its branch).
+
+Fields that are not passed keep their current value. --branch and --tag
+cannot be used together.
 
 Examples:
-	glyph update existing-template --repo [https://new-repo.com/project.git](https://new-repo.com/project.git)
-	glyph update my-old-name --name my-new-name --summary "Updated description"
+	glyph set existing-template --repo https://new-repo.com/project.git
+	glyph set my-old-name --name my-new-name --summary "Updated description"
 	`
 
 	ListUse         string = "list"

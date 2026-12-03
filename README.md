@@ -26,8 +26,14 @@ git clone https://github.com/DanteDev2102/Glyph.git ~/Glyph
 
 **Compile this repository with go build**
 
+Run the build and the installation script from the repository root, since the script copies `./glyph` and `./config/repositories.toml` from the current directory.
+
 ```sh
-go build -o glyph ~/Glyph/cmd/app/main.go
+cd ~/Glyph
+```
+
+```sh
+go build -o glyph ./cmd/app
 ```
 
 **Execute the Installation Script**
@@ -35,16 +41,14 @@ go build -o glyph ~/Glyph/cmd/app/main.go
 **Mac / Linux**
 
 ```sh
-sh ~/Glyph/install.sh
+sh ./install.sh
 ```
 
 **Restart your terminal and YOU'RE READY TO USE GLYPH!**
 
-Thank you for pointing out the missing section. It's crucial for the installation instructions to be complete.
-
 **Documentation:**
 
-- [**create:**](/docs/create.md)
+- [**create**](/docs/create.md)
 
 - [**init**](/docs/init.md)
 
@@ -52,4 +56,4 @@ Thank you for pointing out the missing section. It's crucial for the installatio
 
 - [**rm**](/docs/rm.md)
 
-- [**set**](/docs/update.md)
+- [**set**](/docs/set.md)
