@@ -13,8 +13,8 @@ func (cli *Base) UpdateCmd() {
 		Short: config.SetSummary,
 		Long:  config.SetDescription,
 		Args:  cobra.ExactArgs(1),
-		Run: func(cmd *cobra.Command, args []string) {
-			cli.Conf.WriteSection(&parser.Template{
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return cli.Conf.WriteSection(&parser.Template{
 				Name:        name,
 				Repo:        repo,
 				Description: description,

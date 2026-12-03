@@ -1,7 +1,10 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -11,33 +14,58 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func chargeTemplates(initCmd *cobra.Command, commands *[]parser.Command) {
-	for i := range *commands {
-		command := (*commands)[i]
+// checkDestination accepts a path that does not exist yet or is an empty directory.
+func checkDestination(path string) error {
+	entries, err := os.ReadDir(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
 
+	if err != nil {
+		return fmt.Errorf("cannot use %q as destination: %w", path, err)
+	}
+
+	if len(entries) > 0 {
+		return fmt.Errorf("destination %q already exists and is not empty", path)
+	}
+
+	return nil
+}
+
+// runGit runs git with the given arguments and includes its output in the error on failure.
+func runGit(args ...string) error {
+	output, err := exec.Command("git", args...).CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("git %s failed: %w\n%s", args[0], err, strings.TrimSpace(string(output)))
+	}
+
+	return nil
+}
+
+func chargeTemplates(initCmd *cobra.Command, commands []parser.Command) {
+	for _, command := range commands {
 		initCmd.AddCommand(&cobra.Command{
-			Use:   fmt.Sprintf("%s [path]", command.Key),
+			Use:   fmt.Sprintf("%s <destination-directory>", command.Key),
 			Short: command.Short,
 			Long:  command.Long,
-			Run: func(_ *cobra.Command, args []string) {
-				if len(args) == 0 {
-					fmt.Println("Directory path is required")
-					return
+			Args:  cobra.ExactArgs(1),
+			RunE: func(_ *cobra.Command, args []string) error {
+				if branch != "" && tag != "" {
+					return parser.ErrBranchAndTag
 				}
 
-				if len(branch) > 0 && len(tag) > 0 {
-					fmt.Println("use only branch or only tag for init project")
-					return
+				dest := strings.TrimSpace(args[0])
+				if dest == "" {
+					return errors.New("destination directory is required")
 				}
 
-				if len(strings.TrimSpace(args[0])) <= 3 {
-					fmt.Println("Not valid path")
-					return
+				if err := checkDestination(dest); err != nil {
+					return err
 				}
 
 				var detail string
 
-				arg := []string{"clone", "--depth=1", command.Repo, args[0]}
+				arg := []string{"clone", "--depth=1", command.Repo, dest}
 
 				if tag != "" {
 					detail = tag
@@ -53,27 +81,16 @@ func chargeTemplates(initCmd *cobra.Command, commands *[]parser.Command) {
 					arg = append(arg, "-b", detail, "--single-branch")
 				}
 
-				execute := exec.Command("git", arg...)
-				err := execute.Run()
-				if err != nil {
-					fmt.Println(err)
-					return
+				if err := runGit(arg...); err != nil {
+					return err
 				}
 
-				gitDir := filepath.Join(args[0], ".git")
-				execute = exec.Command("rm", "-rf", gitDir)
-				err = execute.Run()
-				if err != nil {
-					fmt.Println(err)
-					return
+				gitDir := filepath.Join(dest, ".git")
+				if output, err := exec.Command("rm", "-rf", gitDir).CombinedOutput(); err != nil {
+					return fmt.Errorf("removing %s failed: %w\n%s", gitDir, err, strings.TrimSpace(string(output)))
 				}
 
-				execute = exec.Command("git", "init", args[0])
-				err = execute.Run()
-				if err != nil {
-					fmt.Println(err)
-					return
-				}
+				return runGit("init", dest)
 			},
 		})
 	}
@@ -87,7 +104,7 @@ func (cli *Base) InitCmd() {
 		Long:  config.InitDescription,
 	}
 
-	chargeTemplates(initCmd, &cli.Conf.Commmands)
+	chargeTemplates(initCmd, cli.Conf.Commands)
 
 	cli.Root.AddCommand(initCmd)
 }
