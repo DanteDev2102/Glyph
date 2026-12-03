@@ -10,10 +10,10 @@ glyph create --name <template_name> --repo <repository_url> [--branch <branch_na
 
 **Options:**
 
-- `--name`, `-n`: _(Required)_ A unique name for your template. This will be used as the subcommand with `glyph init`.
+- `--name`, `-n`: _(Required)_ A unique name for your template; creating a template with a name that already exists fails. This will be used as the subcommand with `glyph init`.
 - `--repo`, `-r`: _(Required)_ The URL of the Git repository containing the scaffolding template.
 - `--branch`, `-b`: _(Optional)_ The specific branch of the repository to clone. Defaults to the repository's default branch.
-- `--tag`, `-t`: _(Optional)_ A specific tag within the repository to checkout. If both `--branch` and `--tag` are provided, `--tag` takes precedence.
+- `--tag`, `-t`: _(Optional)_ A specific tag within the repository to checkout. `--branch` and `--tag` cannot be used together.
 - `--summary`, `-s`: _(Optional)_ A short, one-line description of the template.
 - `--description`, `-d`: _(Optional)_ A more detailed explanation of what this template provides.
 

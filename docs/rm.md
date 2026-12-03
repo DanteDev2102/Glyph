@@ -1,6 +1,6 @@
 # RM Command
 
-The delete command reads the ~/.config/Glyph/repositories.toml file to identify and remove a previously created custom template based on its name.
+The `rm` command reads the ~/.config/Glyph/repositories.toml file to identify and remove a previously created custom template based on its name.
 
 **Usage:**
 

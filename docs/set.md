@@ -11,10 +11,10 @@ glyph set <old_template_name> [--name <new_template_name>] [--repo <new_reposito
 **Options:**
 
 <old_template_name>: (Required) The current name of the template you want to update.
---name, -n: (Optional) The new name for the template.
+--name, -n: (Optional) The new name for the template. It must not already be used by another template.
 --repo, -r: (Optional) The new URL of the Git repository.
---branch, -b: (Optional) The new branch name.
---tag, -t: (Optional) The new tag name.
+--branch, -b: (Optional) The new branch name. Setting a branch removes the template's tag.
+--tag, -t: (Optional) The new tag name. Setting a tag removes the template's branch.
 --summary, -s: (Optional) The new short description.
 --description, -d: (Optional) The new detailed description.
 
@@ -29,5 +29,5 @@ glyph set node-basic --repo https://github.com/nodejs/node-starter
 To rename the react-feature template to react-ui and update its description:
 
 ```sh
-glyph update react-feature --name react-ui --description "React application with the latest UI features."
+glyph set react-feature --name react-ui --description "React application with the latest UI features."
 ```
