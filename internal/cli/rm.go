@@ -12,8 +12,8 @@ func (cli *Base) DeleteCmd() {
 		Short: config.RmSummary,
 		Long:  config.RmDescription,
 		Args:  cobra.ExactArgs(1),
-		Run: func(cmd *cobra.Command, args []string) {
-			cli.Conf.DeleteSection(args[0])
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return cli.Conf.DeleteSection(args[0])
 		},
 	})
 }

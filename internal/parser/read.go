@@ -3,87 +3,60 @@ package parser
 import (
 	"fmt"
 	"os"
+	"sort"
 
 	"github.com/pelletier/go-toml/v2"
 )
 
-func extractValue(data *map[string]any, key, defaultValue string) string {
-	if data == nil {
-		return defaultValue
+func extractValue(data map[string]any, key string) string {
+	if val, ok := data[key].(string); ok {
+		return val
 	}
 
-	if val, ok := (*data)[key]; ok {
-		if strVal, ok := val.(string); ok {
-			return strVal
-		}
-	}
-
-	return defaultValue
+	return ""
 }
 
-func (p *Parser) Read() (map[string]interface{}, error) {
-	var config map[string]interface{}
-
-	if !p.ContentRead {
-		templates, err := os.ReadFile(p.File)
-		if err != nil {
-			return config, err
-		}
-
-		p.ContentRead = true
-		p.Content = templates
+// Read loads and decodes the configuration file from disk.
+func (p *Parser) Read() (map[string]any, error) {
+	content, err := os.ReadFile(p.File)
+	if err != nil {
+		return nil, fmt.Errorf("reading %s: %w", p.File, err)
 	}
 
-	err := toml.Unmarshal(p.Content, &config)
-	if err != nil {
-		return config, err
+	config := map[string]any{}
+	if err := toml.Unmarshal(content, &config); err != nil {
+		return nil, fmt.Errorf("parsing %s: %w", p.File, err)
 	}
 
 	return config, nil
 }
 
-// ExtractCommands reads and processes commands from the configuration file.
-func (p *Parser) ExtractCommands() error {
+// Refresh reloads the commands from the configuration file.
+func (p *Parser) Refresh() error {
 	data, err := p.Read()
-	commands := []Command{}
-
 	if err != nil {
 		return err
 	}
 
+	commands := []Command{}
 	for key, values := range data {
-		_, isMap := values.(map[string]interface{})
-
-		if !isMap {
-			continue
-		}
-
-		valueMap, ok := values.(map[string]interface{})
-
+		section, ok := values.(map[string]any)
 		if !ok {
 			continue
 		}
 
 		commands = append(commands, Command{
 			Key:    key,
-			Repo:   extractValue(&valueMap, "repo", ""),
-			Long:   extractValue(&valueMap, "description", ""),
-			Short:  extractValue(&valueMap, "summary", ""),
-			Branch: extractValue(&valueMap, "branch", ""),
-			Tag:    extractValue(&valueMap, "tag", ""),
+			Repo:   extractValue(section, "repo"),
+			Long:   extractValue(section, "description"),
+			Short:  extractValue(section, "summary"),
+			Branch: extractValue(section, "branch"),
+			Tag:    extractValue(section, "tag"),
 		})
 	}
 
-	p.Commmands = commands
+	sort.Slice(commands, func(i, j int) bool { return commands[i].Key < commands[j].Key })
+	p.Commands = commands
 
 	return nil
-}
-
-// Refresh reloads the commands from the configuration file.
-func (p *Parser) Refresh() {
-	err := p.ExtractCommands()
-
-	if err != nil {
-		fmt.Println(err)
-	}
 }
