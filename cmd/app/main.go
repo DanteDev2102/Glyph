@@ -8,10 +8,14 @@ import (
 )
 
 func main() {
-	cli := cli.Cli.Root
+	app, err := cli.New()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Error:", err)
+		os.Exit(1)
+	}
 
-	if err := cli.Execute(); err != nil {
-		fmt.Println("Error")
+	if err := app.Root.Execute(); err != nil {
+		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)
 	}
 }

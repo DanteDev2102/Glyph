@@ -1,11 +1,19 @@
 package parser
 
-// Parser is a struct that holds the file information and parsed commands.
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+)
+
+// ErrBranchAndTag is returned when both a branch and a tag are given for the same template.
+var ErrBranchAndTag = errors.New("use only --branch or only --tag, not both")
+
+// Parser is a struct that holds the configuration file path and its parsed commands.
 type Parser struct {
-	File        string
-	Commmands   []Command
-	Content     []byte
-	ContentRead bool
+	File     string
+	Commands []Command
 }
 
 // Command represents a parsed command with its associated metadata.
@@ -18,11 +26,23 @@ type Command struct {
 	Tag    string
 }
 
-// IParser defines the interface for parsing operations.
-type IParser interface {
-	Read() (map[string]interface{}, error)
-	Create()
-	ExtractCommands()
-	Refresh()
-	DeleteSection()
+// New returns a Parser for the given configuration file. The file (and its
+// parent directory) is created empty if it does not exist yet.
+func New(file string) (*Parser, error) {
+	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+		return nil, fmt.Errorf("creating config directory: %w", err)
+	}
+
+	f, err := os.OpenFile(file, os.O_RDONLY|os.O_CREATE, 0o644)
+	if err != nil {
+		return nil, fmt.Errorf("opening config file: %w", err)
+	}
+	f.Close()
+
+	p := &Parser{File: file}
+	if err := p.Refresh(); err != nil {
+		return nil, err
+	}
+
+	return p, nil
 }
