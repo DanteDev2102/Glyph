@@ -21,6 +21,7 @@ type IBase interface {
 	CreateCmd()
 	UpdateCmd()
 	DeleteCmd()
+	ListCmd()
 }
 
 var (
@@ -81,6 +82,7 @@ func New() (*Base, error) {
 	base.InitCmd()
 	base.UpdateCmd()
 	base.DeleteCmd()
+	base.ListCmd()
 
 	return base, nil
 }

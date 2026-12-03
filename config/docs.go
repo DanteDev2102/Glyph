@@ -88,4 +88,20 @@ Examples:
 	glyph update existing-template --repo [https://new-repo.com/project.git](https://new-repo.com/project.git)
 	glyph update my-old-name --name my-new-name --summary "Updated description"
 	`
+
+	ListUse         string = "list"
+	ListSummary     string = "List the configured templates."
+	ListDescription string = `
+Lists every custom template stored in ~/.config/Glyph/repositories.toml.
+
+For each template it shows its name, the repository it clones, the branch
+or tag it uses (if any) and its summary. The names shown are the ones to
+use with the 'init' command.
+
+Alias: ls
+
+Examples:
+	glyph list
+	glyph ls
+	`
 )

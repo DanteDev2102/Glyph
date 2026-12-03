@@ -48,6 +48,8 @@ Thank you for pointing out the missing section. It's crucial for the installatio
 
 - [**init**](/docs/init.md)
 
+- [**list**](/docs/list.md)
+
 - [**rm**](/docs/rm.md)
 
 - [**set**](/docs/update.md)
